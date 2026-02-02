@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma-Simples | Dashboard</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js">
+  // Histórico de transações
+  const historico = document.querySelectorAll('.card ul')[3];
+
+  function adicionarHistorico(texto) {
+    const li = document.createElement('li');
+    li.innerText = texto;
+    historico.prepend(li);
+  }
+
+  function depositar() {
+    const valor = Number(document.getElementById('valor').value);
+    if (valor > 0) {
+      saldoAtual += valor;
+      atualizarSaldo();
+      adicionarHistorico('Depósito – R$ ' + valor.toFixed(2));
+      document.getElementById('valor').value = '';
+      alert('Depósito realizado com sucesso');
+    }
+  }
+
+  function retirar() {
+    const valor = Number(document.getElementById('valor').value);
+    if (valor > 0 && valor <= saldoAtual) {
+      saldoAtual -= valor;
+      atualizarSaldo();
+      adicionarHistorico('Retirada – R$ ' + valor.toFixed(2));
+      document.getElementById('valor').value = '';
+      alert('Retirada solicitada com sucesso');
+    }
+  }
+
+  // Envio de ideias com feedback
+  const ideaForm = document.querySelector('form[action="/idea"]');
+  if (ideaForm) {
+    ideaForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const texto = ideaForm.querySelector('textarea').value.trim();
+      if (texto.length > 10) {
+        alert('Ideia enviada para análise');
+        ideaForm.reset();
+      }
+    });
+  }
+
+  // Simulação de rendimento diário
+  setInterval(() => {
+    const ganho = saldoAtual * 0.0005;
+    saldoAtual += ganho;
+    atualizarSaldo();
+  }, 15000);
+
+</script>
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #22c55e;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #6d28d9);
+      color: #fff;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 { font-size: 1.5rem; }
+
+    .header-actions a {
+      color: #fff;
+      margin-left: 16px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .saldo {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .ocultar {
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .depositar { background: var(--secondary); color: #fff; }
+    .retirar { background: var(--primary); color: #fff; }
+
+    ul {
+      list-style: none;
+    }
+
+    ul li {
+      padding: 8px 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .status {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .ok { color: var(--secondary); }
+
+    .alert {
+      background: #eef2ff;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 220px !important;
+    }
+
+    @media (max-width: 600px) {
+      header { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Workhome</h1>
+  <div class="header-actions">
+    <a href="#">Suporte</a>
+    <a href="#">Perfil</a>
+    <a href="#">Configurações</a>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Saldo -->
+  <section class="card">
+    <h2>Saldo Total <span class="ocultar" onclick="toggleSaldo()">Ocultar</span></h2>
+    <div id="saldo" class="saldo">R$ 12.450,00</div>
+    <input id="valor" type="number" placeholder="Valor" style="width:100%; margin-top:10px; padding:10px; border-radius:10px; border:1px solid #e5e7eb;">
+    <div class="actions" style="margin-top:16px;">
+      <button class="depositar" onclick="depositar()">Depositar</button>
+      <button class="retirar" onclick="retirar()">Retirar</button>
+    </div>
+  </section>
+
+  <!-- Resumo financeiro -->
+  <section class="card">
+    <h2>Resumo Financeiro</h2>
+    <ul>
+      <li>Ganhos: <strong class="ok">+ R$ 2.150</strong></li>
+      <li>Perdas: <strong>R$ 320</strong></li>
+      <li>Rendimento: <strong class="ok">+18,4%</strong></li>
+    </ul>
+  </section>
+
+  <!-- Indicadores -->
+  <section class="card">
+    <h2>Indicadores</h2>
+    <ul>
+      <li>Hoje: <strong class="ok">+0,8%</strong></li>
+      <li>Semana: <strong class="ok">+3,2%</strong></li>
+      <li>Mês: <strong class="ok">+7,9%</strong></li>
+    </ul>
+  </section>
+
+  <!-- Gráfico linha -->
+  <section class="card" style="grid-column: span 2;">
+    <h2>Evolução do Saldo</h2>
+    <canvas id="saldoChart"></canvas>
+  </section>
+
+  <!-- Gráfico barras -->
+  <section class="card">
+    <h2>Rendimentos</h2>
+    <canvas id="barChart"></canvas>
+  </section>
+
+  <!-- Carteira -->
+  <section class="card">
+    <h2>Carteira de Investimentos</h2>
+    <ul>
+      <li>Plano Básico – 300.000 Kz ( +6% )</li>
+      <li>Plano Profissional – 550.000 Kz ( +12% )</li>
+      <li>Ideias de Negócio – 220.000 Kz ( +18% )</li>
+    </ul>
+  </section>
+
+  <!-- Planos de Investimento -->
+  <section class="card" style="grid-column: span 2;">
+    <h2>Níveis de Investimento</h2>
+    <table style="width:100%; border-collapse: collapse; font-size:0.9rem;">
+      <thead>
+        <tr style="background:#f1f5f9; text-align:left;">
+          <th style="padding:10px;">Nível</th>
+          <th style="padding:10px;">Valor (Kz)</th>
+          <th style="padding:10px;">Retorno Mensal (Kz)</th>
+          <th style="padding:10px;">Duração</th>
+          <th style="padding:10px;">Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:10px;">Nível 1</td>
+          <td style="padding:10px;">18.000</td>
+          <td style="padding:10px;">12.000</td>
+          <td style="padding:10px;">4 meses</td>
+          <td style="padding:10px;"><button class="depositar" onclick="investir(18000)">Investir</button></td>
+        </tr>
+        <tr>
+          <td style="padding:10px;">Nível 2</td>
+          <td style="padding:10px;">35.000</td>
+          <td style="padding:10px;">30.000</td>
+          <td style="padding:10px;">4 meses</td>
+          <td style="padding:10px;"><button class="depositar" onclick="investir(35000)">Investir</button></td>
+        </tr>
+        <tr>
+          <td style="padding:10px;">Nível 3</td>
+          <td style="padding:10px;">75.000</td>
+          <td style="padding:10px;">70.000</td>
+          <td style="padding:10px;">4 meses</td>
+          <td style="padding:10px;"><button class="depositar" onclick="investir(75000)">Investir</button></td>
+        </tr>
+        <tr>
+          <td style="padding:10px;">Nível 4</td>
+          <td style="padding:10px;">175.000</td>
+          <td style="padding:10px;">170.000</td>
+          <td style="padding:10px;">4 meses</td>
+          <td style="padding:10px;"><button class="depositar" onclick="investir(175000)">Investir</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Histórico -->
+  <section class="card">
+    <h2>Histórico Recente</h2>
+    <ul>
+      <li>Depósito – R$ 1.000</li>
+      <li>Investimento – Plano Pro</li>
+      <li>Retirada – R$ 500</li>
+    </ul>
+  </section>
+
+  <!-- Tarefas / Ideias de Negócio -->
+  <section class="card">
+    <h2>Tarefas – Enviar Ideia de Negócio</h2>
+    <p style="font-size:0.9rem; color: var(--muted); margin-bottom:10px;">
+      Envie uma ideia de negócio. Outros usuários poderão investir e você será recompensado.
+    </p>
+    <form method="POST" action="/idea">
+      <textarea name="idea" placeholder="Descreva sua ideia de negócio..." required
+        style="width:100%; height:100px; padding:10px; border-radius:10px; border:1px solid #e5e7eb; margin-bottom:10px;"></textarea>
+      <button type="submit" class="depositar" style="width:100%;">Enviar Ideia</button>
+    </form>
+  </section>
+
+  <!-- Alertas -->
+  <section class="card">
+    <h2>Alertas & Notificações</h2>
+    <div class="alert">📈 Seu investimento rendeu hoje</div>
+    <div class="alert">⏳ Saque em processamento</div>
+  </section>
+
+  <!-- Atendimento Financeiro -->
+  <section class="card">
+    <h2>Atendimento para Depósitos e Retiradas</h2>
+    <p style="font-size:0.9rem; color: var(--muted);">
+      Para realizar <strong>depósitos</strong> ou <strong>retiradas</strong>, entre em contacto com o seu <strong>gestor de conta em Angola</strong>.
+      O atendimento é feito via WhatsApp para garantir agilidade e segurança no processamento das solicitações.
+    </p>
+    <p style="margin-top:10px; font-weight:600;">
+      WhatsApp: <a href="https://wa.me/244921402002" target="_blank" style="color: var(--primary); text-decoration:none;">+244 921 402 002</a>
+    </p>
+  </section>
+
+  <!-- Segurança -->
+  <section class="card">
+    <h2>Segurança da Conta</h2>
+    <div class="status">
+      <span class="ok">✔ Conta verificada</span>
+      <span class="ok">✔ Autenticação em duas etapas</span>
+      <span class="ok">✔ Dados criptografados</span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  let saldoAtual = 12450;
+  let visivel = true;
+
+  function atualizarSaldo() {
+    document.getElementById('saldo').innerText = 'R$ ' + saldoAtual.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+  }
+
+  function depositar() {
+    const valor = Number(document.getElementById('valor').value);
+    if (valor > 0) {
+      saldoAtual += valor;
+      atualizarSaldo();
+      alert('Depósito realizado com sucesso');
+    }
+  }
+
+  function retirar() {
+    const valor = Number(document.getElementById('valor').value);
+    if (valor > 0 && valor <= saldoAtual) {
+      saldoAtual -= valor;
+      atualizarSaldo();
+      alert('Retirada solicitada com sucesso');
+    }
+  }
+
+  atualizarSaldo();
+  function toggleSaldo() {
+    const saldo = document.getElementById('saldo');
+    visivel = !visivel;
+    saldo.innerText = visivel ? 'R$ 12.450,00' : '••••••';
+  }
+
+  new Chart(document.getElementById('saldoChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan','Fev','Mar','Abr','Mai','Jun'],
+      datasets: [{
+        label: 'Saldo',
+        data: [5000, 6200, 7000, 8900, 11000, 12450],
+        tension: 0.4
+      }]
+    }
+  });
+
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Fev','Mar','Abr','Mai','Jun'],
+      datasets: [{
+        label: 'Rendimento',
+        data: [200, 350, 420, 610, 780, 900]
+      }]
+    }
+  });
+</script>
+
+</body>
+</html>
